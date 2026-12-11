@@ -1,0 +1,11 @@
+@keyframes entry-rise {
+  from { opacity: 0; transform: translateY(var(--screen-rise)); }
+}
+
+.entry-rise {
+  animation: entry-rise var(--screen-motion-base) var(--screen-ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entry-rise { animation: none; }
+}

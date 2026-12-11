@@ -1,0 +1,59 @@
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--screen-gap) * 0.75);
+  width: 100%;
+  height: var(--screen-button-height);
+  margin: 0;
+  padding: 0 var(--screen-button-pad);
+  border: var(--screen-border) solid transparent;
+  border-radius: var(--screen-radius);
+  background: var(--screen-brand);
+  color: var(--screen-on-brand);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: var(--weight-regular);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+}
+
+.busy {
+  cursor: progress;
+}
+
+.busy .label {
+  opacity: 0;
+}
+
+.spinner {
+  position: absolute;
+  display: inline-block;
+  flex: none;
+  width: calc(var(--screen-icon) * 0.75);
+  height: calc(var(--screen-icon) * 0.75);
+  border: calc(var(--screen-border) * 3) solid currentcolor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spinner-rotate calc(var(--screen-motion-fly) * 2) linear infinite;
+}
+
+@keyframes spinner-rotate {
+  to { transform: rotate(1turn); }
+}
+
+@keyframes spinner-pulse {
+  50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: spinner-pulse calc(var(--screen-motion-fly) * 3) ease-in-out infinite; }
+}

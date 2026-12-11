@@ -20,4 +20,57 @@
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
+
+  --leading-xs: 16px;
+  --leading-base: 20px;
+  --leading-md: 24px;
+  --leading-lg: 28px;
+
+  --screen-bg: #f6f7fa;
+  --screen-surface: #ffffff;
+  --screen-text: #14181f;
+  --screen-muted: #5b6472;
+  --screen-line: #dde1e8;
+  --screen-hover: rgba(20, 24, 31, 0.05);
+  --screen-brand: var(--sidebar-bg);
+  --screen-on-brand: #ffffff;
+  --screen-tile-bg: color-mix(in srgb, var(--screen-brand) 12%, transparent);
+
+  --screen-width: 500px;
+  --screen-bar-height: 56px;
+  --screen-gap: 8px;
+  --screen-gutter: 16px;
+  --screen-card-pad: 12px;
+  --screen-border: 0.5px;
+  --screen-radius: 4px;
+  --screen-button-height: 42px;
+  --screen-button-pad: 12px;
+  --screen-chip-height: 32px;
+  --screen-input-height: 40px;
+  --screen-icon-button: 32px;
+  --screen-icon: 18px;
+  --screen-icon-stroke: 1.4;
+  --screen-tile: 40px;
+  --screen-tile-emoji: 20px;
+  --screen-tile-sm: 32px;
+  --screen-tile-emoji-sm: 16px;
+  --screen-hero: 72px;
+  --screen-hero-emoji: 48px;
+  --screen-feed-width: 120px;
+  --screen-feed-arrow: 30px;
+  --screen-feed-from: -18px;
+  --screen-feed-to: 12px;
+  --screen-feed-out: 22px;
+  --screen-arrow-nudge: 5px;
+  --screen-rise: 10px;
+
+  --screen-motion-hover: 120ms;
+  --screen-motion-base: 260ms;
+  --screen-motion-fly: 440ms;
+  --screen-motion-stagger: 70ms;
+  --screen-motion-loop: 1600ms;
+  --screen-motion-nudge: 1400ms;
+  --screen-motion-type: 1400ms;
+  --screen-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --screen-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }

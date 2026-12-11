@@ -1,0 +1,17 @@
+.tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--screen-tile);
+  height: var(--screen-tile);
+  border-radius: var(--screen-radius);
+  background: var(--screen-tile-bg);
+  font-size: var(--screen-tile-emoji);
+  line-height: 1;
+}
+
+.small {
+  width: var(--screen-tile-sm);
+  height: var(--screen-tile-sm);
+  font-size: var(--screen-tile-emoji-sm);
+}

@@ -1,0 +1,6 @@
+.card {
+  padding: var(--screen-card-pad);
+  background: var(--screen-nested-surface, var(--screen-surface));
+  border: var(--screen-border) solid var(--screen-line);
+  border-radius: var(--screen-radius);
+}

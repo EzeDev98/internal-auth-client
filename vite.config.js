@@ -20,6 +20,7 @@ export default defineConfig({
         short_name: 'InternalAuth',
         start_url: '/',
         display: 'standalone',
+        related_applications: [{ platform: 'webapp', url: '/manifest.webmanifest' }],
         theme_color: '#0f1b3d',
         background_color: '#FFFFFF',
         icons: [

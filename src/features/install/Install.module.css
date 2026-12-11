@@ -1,0 +1,95 @@
+.feed {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--screen-feed-width);
+  height: var(--screen-hero);
+  margin-inline: auto;
+}
+
+.feedPhone {
+  position: relative;
+  z-index: 1;
+  font-size: var(--screen-hero-emoji);
+  line-height: 1;
+  animation: receive var(--screen-motion-loop) ease-in-out infinite;
+}
+
+.feedArrow {
+  width: var(--screen-feed-arrow);
+  height: var(--screen-feed-arrow);
+  margin-inline-end: calc(var(--screen-gap) * -1);
+  fill: var(--screen-brand);
+  animation: feed var(--screen-motion-loop) ease-in infinite;
+}
+
+.hero {
+  display: grid;
+  place-items: center;
+  width: var(--screen-hero);
+  height: var(--screen-hero);
+  margin-inline: auto;
+  font-size: var(--screen-hero-emoji);
+  line-height: 1;
+  animation: pop var(--screen-motion-fly) var(--screen-ease-out) both;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--screen-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps .step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--screen-card-pad);
+  animation-delay: calc(200ms + var(--i) * var(--screen-motion-stagger));
+}
+
+.stepLabel {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--screen-muted);
+}
+
+.stepText {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+}
+
+.footnote {
+  margin: 0;
+  text-align: center;
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  color: var(--screen-muted);
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.8); }
+}
+
+@keyframes feed {
+  0% { transform: translateX(var(--screen-feed-from)); opacity: 0; }
+  25% { opacity: 1; }
+  75% { transform: translateX(var(--screen-feed-to)); opacity: 1; }
+  100% { transform: translateX(var(--screen-feed-out)); opacity: 0; }
+}
+
+@keyframes receive {
+  0%, 70% { transform: none; }
+  85% { transform: scale(1.07); }
+  100% { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero,
+  .feedPhone,
+  .feedArrow { animation: none; }
+}

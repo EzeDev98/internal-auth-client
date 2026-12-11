@@ -1,0 +1,26 @@
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--screen-gap);
+  padding: var(--screen-card-pad);
+  background: var(--screen-nested-surface, var(--screen-surface));
+  border: var(--screen-border) solid var(--screen-line);
+  border-radius: var(--screen-radius);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  color: var(--screen-text);
+}
+
+.icon {
+  flex: none;
+  width: var(--screen-icon);
+  height: var(--screen-icon);
+  margin-block: calc((var(--leading-base) - var(--screen-icon)) / 2);
+  stroke-width: var(--screen-icon-stroke);
+  color: var(--screen-brand);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}

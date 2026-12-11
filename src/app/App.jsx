@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import '@patternfly/react-core/dist/styles/base.css';
 import '../shared/patternfly-overrides.css';
-import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router';
+import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from 'react-router';
 import Sidebar from '../shared/components/Sidebar';
 import Header from '../shared/components/Header';
 import AnimatedOutlet from '../shared/components/AnimatedOutlet';
@@ -26,8 +26,9 @@ import GroupDetailPage from '../features/groups/GroupDetailPage';
 import WelcomePage from '../features/home/WelcomePage';
 import SessionsListPage from '../features/sessions/SessionsListPage';
 import SettingsPage from '../features/settings/SettingsPage';
-import InstallPage from '../features/install/InstallPage';
-import { useInstallState } from '../shared/lib/useInstallState.js';
+import Onboarding from '../features/onboarding/Onboarding';
+import Install from '../features/install/Install';
+import { isInstallRequired } from '../shared/lib/installGuard.js';
 import styles from './App.module.css';
 
 function AuthLayout() {
@@ -54,15 +55,19 @@ function AppShell() {
   );
 }
 
-// Sends the visitor to the install screen while the console is open in a browser tab.
+// Until the console is installed, the root address shows the introduction and every other screen leads to Install.
 function RequireInstall() {
-  const { blocked } = useInstallState();
+  const { pathname } = useLocation();
 
-  if (blocked) {
-    return <Navigate to="/install" replace />;
+  if (!isInstallRequired()) {
+    return <Outlet />;
   }
 
-  return <Outlet />;
+  if (pathname === '/') {
+    return <Onboarding installTo="/install" />;
+  }
+
+  return <Navigate to="/install" replace />;
 }
 
 // Sends a signed-in visitor from the sign-in screens to the console.
@@ -94,9 +99,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route element={<AuthLayout />}>
-          <Route path="/install" element={<InstallPage />} />
-        </Route>
+        <Route path="/install" element={<Install backTo="/" welcomeTo="/login" />} />
         <Route element={<RequireInstall />}>
           <Route element={<RedirectSignedIn />}>
             <Route element={<AuthLayout />}>

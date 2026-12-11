@@ -193,7 +193,7 @@ Each feature folder holds its pages, modals, `api.js` (BFF calls) and Zod schema
 
 ## Progressive Web App
 
-The console runs only as an installed app, on desktop and mobile. Opened in a browser tab, it shows an install screen instead of the console, unless `VITE_SKIP_INSTALL_GUARD` is set to `true`. It precaches nothing, so every visit loads the latest build, and it never serves stale admin data from a cache. When a new version is deployed, a prompt offers to reload into it.
+The console runs as an installed app, on desktop and mobile. On a device where it is not installed yet, a browser tab shows an introduction and an Install screen instead of the console, unless `VITE_SKIP_INSTALL_GUARD` is set to `true`. It precaches nothing, so every visit loads the latest build, and it never serves stale admin data from a cache. When a new version is deployed, a prompt offers to reload into it.
 
 ## Environment Variables
 
