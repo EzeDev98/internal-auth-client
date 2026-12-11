@@ -26,6 +26,8 @@ import GroupDetailPage from '../features/groups/GroupDetailPage';
 import WelcomePage from '../features/home/WelcomePage';
 import SessionsListPage from '../features/sessions/SessionsListPage';
 import SettingsPage from '../features/settings/SettingsPage';
+import InstallPage from '../features/install/InstallPage';
+import { useInstallState } from '../shared/lib/useInstallState.js';
 import styles from './App.module.css';
 
 function AuthLayout() {
@@ -52,11 +54,33 @@ function AppShell() {
   );
 }
 
+// Sends the visitor to the install screen while the console is open in a browser tab.
+function RequireInstall() {
+  const { blocked } = useInstallState();
+
+  if (blocked) {
+    return <Navigate to="/install" replace />;
+  }
+
+  return <Outlet />;
+}
+
+// Sends a signed-in visitor from the sign-in screens to the console.
+function RedirectSignedIn() {
+  const { isAuthenticated } = useAuth();
+
+  if (isAuthenticated) {
+    return <Navigate to="/" replace />;
+  }
+
+  return <Outlet />;
+}
+
 function RequireAuth() {
   const { isAuthenticated, isLoading } = useAuth();
 
   if (isLoading) {
-    return null;
+    return <div className={styles.authShell}>Restoring your session...</div>;
   }
 
   if (!isAuthenticated) {
@@ -71,28 +95,35 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<AuthLayout />}>
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-          <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/install" element={<InstallPage />} />
         </Route>
-        <Route element={<RequireAuth />}>
-          <Route element={<AppShell />}>
-            <Route path="/" element={<WelcomePage />} />
-            <Route path="/clients" element={<ClientsListPage />} />
-            <Route path="/clients/create" element={<CreateClientPage />} />
-            <Route path="/clients/:clientId" element={<ClientDetailPage />} />
-            <Route path="/users" element={<UsersListPage />} />
-            <Route path="/users/create" element={<CreateUserPage />} />
-            <Route path="/users/:username" element={<UserDetailPage />} />
-            <Route path="/roles" element={<RolesListPage />} />
-            <Route path="/roles/create" element={<CreateRolePage />} />
-            <Route path="/roles/:id" element={<RoleDetailPage />} />
-            <Route path="/groups" element={<GroupsListPage />} />
-            <Route path="/groups/create" element={<CreateGroupPage />} />
-            <Route path="/groups/:id" element={<GroupDetailPage />} />
-            <Route path="/sessions" element={<SessionsListPage />} />
-            <Route path="/settings" element={<SettingsPage />} />
+        <Route element={<RequireInstall />}>
+          <Route element={<RedirectSignedIn />}>
+            <Route element={<AuthLayout />}>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
+            </Route>
+          </Route>
+          <Route element={<RequireAuth />}>
+            <Route element={<AppShell />}>
+              <Route path="/" element={<WelcomePage />} />
+              <Route path="/clients" element={<ClientsListPage />} />
+              <Route path="/clients/create" element={<CreateClientPage />} />
+              <Route path="/clients/:clientId" element={<ClientDetailPage />} />
+              <Route path="/users" element={<UsersListPage />} />
+              <Route path="/users/create" element={<CreateUserPage />} />
+              <Route path="/users/:username" element={<UserDetailPage />} />
+              <Route path="/roles" element={<RolesListPage />} />
+              <Route path="/roles/create" element={<CreateRolePage />} />
+              <Route path="/roles/:id" element={<RoleDetailPage />} />
+              <Route path="/groups" element={<GroupsListPage />} />
+              <Route path="/groups/create" element={<CreateGroupPage />} />
+              <Route path="/groups/:id" element={<GroupDetailPage />} />
+              <Route path="/sessions" element={<SessionsListPage />} />
+              <Route path="/settings" element={<SettingsPage />} />
+            </Route>
           </Route>
         </Route>
         <Route path="*" element={<Navigate to="/login" replace />} />

@@ -193,7 +193,7 @@ Each feature folder holds its pages, modals, `api.js` (BFF calls) and Zod schema
 
 ## Progressive Web App
 
-The console can be installed on desktop and mobile. It precaches nothing, so every visit loads the latest build, and it never serves stale admin data from a cache. When a new version is deployed, a prompt offers to reload into it.
+The console runs only as an installed app, on desktop and mobile. Opened in a browser tab, it shows an install screen instead of the console, unless `VITE_SKIP_INSTALL_GUARD` is set to `true`. It precaches nothing, so every visit loads the latest build, and it never serves stale admin data from a cache. When a new version is deployed, a prompt offers to reload into it.
 
 ## Environment Variables
 
@@ -203,6 +203,7 @@ The console can be installed on desktop and mobile. It precaches nothing, so eve
 |---|---|
 | `VITE_AUTH_API_BASE_URL` | Internal Auth Server URL, used by the pre-login screens |
 | `VITE_BFF_BASE_URL` | BFF origin |
+| `VITE_SKIP_INSTALL_GUARD` | Set to `true` to open the console in a browser tab without installing it. Any other value, or leaving it unset, keeps the install guard on. Read at build time. |
 
 **BFF** (`server/.env`, copied from `server/.env.example`):
 

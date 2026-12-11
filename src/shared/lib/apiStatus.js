@@ -40,6 +40,11 @@ export function createApiStatus({
     );
   }
 
+  // Background checks (silent) wait without ever showing the waiting screen.
+  function hasVisibleWaiters() {
+    return [...waiters].some((waiter) => !waiter.silent);
+  }
+
   function sleep(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
@@ -76,7 +81,7 @@ export function createApiStatus({
         waiters.delete(waiter);
       }
     });
-    if (waiters.size === 0) {
+    if (!hasVisibleWaiters()) {
       clearTimeout(gateTimer);
       gateTimer = null;
       if (state.gateOpen) {
@@ -130,18 +135,19 @@ export function createApiStatus({
   // Resolves once the server is awake. Resolves at once when it was seen awake recently or the device is offline
   // (the request then fails by itself, as it always did).
   // Pass { services: ['redis'] } to wait only for those services (the rest may still be waking).
-  function ensureReady({ services: required } = {}) {
+  // Pass { silent: true } for a check the visitor did not start: it waits but never shows the waiting screen.
+  function ensureReady({ services: required, silent = false } = {}) {
     if (isFresh() || globalThis.navigator?.onLine === false || (required && servicesUp(required))) {
       return Promise.resolve();
     }
     start();
     return new Promise((resolve, reject) => {
-      waiters.add({ resolve, reject, required });
-      if (!gateTimer) {
-        // Only show the waiting screen if the wait is noticeable, so a quick check never flashes it.
+      waiters.add({ resolve, reject, required, silent });
+      if (!silent && !gateTimer) {
+        // The waiting screen appears only when an action the visitor started has waited this long.
         gateTimer = setTimeout(() => {
           gateTimer = null;
-          if (waiters.size > 0) {
+          if (hasVisibleWaiters()) {
             emit({ gateOpen: true });
           }
         }, gateDelayMs);
@@ -149,10 +155,15 @@ export function createApiStatus({
     });
   }
 
-  // Stops anyone waiting (the visitor pressed Cancel). The server keeps waking in the background.
+  // Stops the visitor's waiting actions (they pressed Cancel). Background checks keep waiting,
+  // and the server keeps waking.
   function cancelGate() {
-    waiters.forEach((waiter) => waiter.reject(new DOMException('Cancelled', 'AbortError')));
-    waiters.clear();
+    waiters.forEach((waiter) => {
+      if (!waiter.silent) {
+        waiter.reject(new DOMException('Cancelled', 'AbortError'));
+        waiters.delete(waiter);
+      }
+    });
     clearTimeout(gateTimer);
     gateTimer = null;
     emit({ gateOpen: false });

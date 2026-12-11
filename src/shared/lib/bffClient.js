@@ -6,6 +6,7 @@ const BFF_BASE_URL = `${import.meta.env.VITE_BFF_BASE_URL ?? ''}/bff`;
 const AUTH_FLOW_PATHS = new Set(['/auth/login', '/auth/refresh', '/auth/me']);
 
 // These calls only read the session store, so they must not wait for Internal Auth to wake up.
+// The app makes them by itself when it opens, so they also never show the waiting screen.
 const SESSION_ONLY_PATHS = new Set(['/auth/me']);
 
 function getCookie(name) {
@@ -29,7 +30,7 @@ async function rawFetch(path, method, body) {
       headers,
       body: body ? JSON.stringify(body) : undefined,
     }),
-    SESSION_ONLY_PATHS.has(path) ? { services: ['redis'] } : undefined,
+    SESSION_ONLY_PATHS.has(path) ? { services: ['redis'], silent: true } : undefined,
   );
   const payload = await res.json().catch(() => null);
   return { res, payload };

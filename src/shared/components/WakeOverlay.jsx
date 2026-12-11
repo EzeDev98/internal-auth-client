@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { apiStatus } from '../lib/wakeStatus.js';
 import { useApiStatus } from '../lib/useApiStatus.js';
+import { useInstallState } from '../lib/useInstallState.js';
 import styles from './WakeOverlay.module.css';
 
 const RING_RADIUS = 54;
@@ -18,6 +19,7 @@ function formatTime(totalSeconds) {
 
 export default function WakeOverlay() {
   const { gateOpen, status, startedAt, maxWaitMs, services } = useApiStatus();
+  const { blocked } = useInstallState();
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -28,7 +30,8 @@ export default function WakeOverlay() {
     return () => clearInterval(timer);
   }, [gateOpen]);
 
-  if (!gateOpen) {
+  // The install screen stays usable while the servers wake up behind it.
+  if (!gateOpen || blocked) {
     return null;
   }
 

@@ -15,15 +15,18 @@ function authHealthUrl() {
 
 // The BFF's readiness answer covers the session store and Internal Auth. Internal Auth is also woken
 // directly, at the same moment, so it does not wait for the BFF to wake first and then call it.
+// The waiting screen appears only after an action has waited a full minute for the servers.
 export const apiStatus = createApiStatus({
   readyUrl: `${BFF_BASE_URL}/bff/ready`,
   alsoWake: [authHealthUrl()].filter(Boolean),
+  gateDelayMs: 60_000,
 });
 
 const WAKING_STATUSES = new Set([502, 503, 504]);
 
 // Waits for the servers, sends the request, and tries once more if they fell asleep in between.
 // needs, for example { services: ['redis'] }, limits the wait to those services. By default it waits for everything.
+// Add silent: true for a background check that must never show the waiting screen.
 export async function sendWhenAwake(send, needs) {
   await apiStatus.ensureReady(needs);
   try {
