@@ -23,8 +23,9 @@ export const apiStatus = createApiStatus({
 const WAKING_STATUSES = new Set([502, 503, 504]);
 
 // Waits for the servers, sends the request, and tries once more if they fell asleep in between.
-export async function sendWhenAwake(send) {
-  await apiStatus.ensureReady();
+// needs, for example { services: ['redis'] }, limits the wait to those services. By default it waits for everything.
+export async function sendWhenAwake(send, needs) {
+  await apiStatus.ensureReady(needs);
   try {
     const response = await send();
     if (!WAKING_STATUSES.has(response.status)) {
@@ -36,6 +37,6 @@ export async function sendWhenAwake(send) {
     }
   }
   apiStatus.markAsleep();
-  await apiStatus.ensureReady();
+  await apiStatus.ensureReady(needs);
   return send();
 }

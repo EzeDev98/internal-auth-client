@@ -7,12 +7,15 @@ export function createApiStatus({
   intervalMs = 3_000,
   requestTimeoutMs = 8_000,
   maxWaitMs = 180_000,
+  giveUpMs = 10 * 60_000,
   freshForMs = 10 * 60_000,
   gateDelayMs = 400,
 } = {}) {
-  // status: 'unknown' | 'waking' | 'ready' | 'failed'
+  // status: 'unknown' | 'waking' | 'slow' | 'ready' | 'failed'
+  // 'slow' means the countdown ran out but we keep checking; 'failed' only after giveUpMs.
   let state = { status: 'unknown', gateOpen: false, startedAt: 0, maxWaitMs, services: null };
   let readyAt = 0;
+  let servicesAt = 0;
   let polling = false;
   let gateTimer = null;
   const listeners = new Set();
@@ -25,6 +28,16 @@ export function createApiStatus({
 
   function isFresh() {
     return state.status === 'ready' && Date.now() - readyAt < freshForMs;
+  }
+
+  // True when every service in `required` was reported UP by a recent readiness answer
+  // (for example ['redis'] means "the console server and its session store are up", even if Internal Auth is not).
+  function servicesUp(required) {
+    return (
+      state.services !== null &&
+      Date.now() - servicesAt < freshForMs &&
+      required.every((name) => state.services[name] === 'UP')
+    );
   }
 
   function sleep(ms) {
@@ -55,13 +68,27 @@ export function createApiStatus({
     });
   }
 
+  // Lets through every waiting action whose needs are met. With `all` set, everyone is let through.
+  function releaseWaiters(all) {
+    waiters.forEach((waiter) => {
+      if (all || (waiter.required && servicesUp(waiter.required))) {
+        waiter.resolve();
+        waiters.delete(waiter);
+      }
+    });
+    if (waiters.size === 0) {
+      clearTimeout(gateTimer);
+      gateTimer = null;
+      if (state.gateOpen) {
+        emit({ gateOpen: false });
+      }
+    }
+  }
+
   function settleReady() {
     readyAt = Date.now();
-    clearTimeout(gateTimer);
-    gateTimer = null;
-    waiters.forEach((waiter) => waiter.resolve());
-    waiters.clear();
-    emit({ status: 'ready', gateOpen: false });
+    emit({ status: 'ready' });
+    releaseWaiters(true);
   }
 
   // Starts waking the server and checking until it answers or the time limit passes.
@@ -73,17 +100,28 @@ export function createApiStatus({
     const startedAt = Date.now();
     emit({ status: 'waking', startedAt, services: null });
     wakeCompanions();
-    while (Date.now() - startedAt < maxWaitMs) {
+    while (Date.now() - startedAt < giveUpMs) {
       const { ok, services } = await probe();
+      if (services) {
+        servicesAt = Date.now();
+      }
       if (ok) {
         polling = false;
+        if (services) {
+          emit({ services });
+        }
         settleReady();
         return;
       }
       if (JSON.stringify(services) !== JSON.stringify(state.services)) {
         emit({ services });
+        releaseWaiters(false);
       }
-      await sleep(intervalMs);
+      if (state.status === 'waking' && Date.now() - startedAt >= maxWaitMs) {
+        emit({ status: 'slow' });
+      }
+      // After the countdown, keep checking but less often.
+      await sleep(state.status === 'slow' ? intervalMs * 2 : intervalMs);
     }
     polling = false;
     emit({ status: 'failed' });
@@ -91,13 +129,14 @@ export function createApiStatus({
 
   // Resolves once the server is awake. Resolves at once when it was seen awake recently or the device is offline
   // (the request then fails by itself, as it always did).
-  function ensureReady() {
-    if (isFresh() || globalThis.navigator?.onLine === false) {
+  // Pass { services: ['redis'] } to wait only for those services (the rest may still be waking).
+  function ensureReady({ services: required } = {}) {
+    if (isFresh() || globalThis.navigator?.onLine === false || (required && servicesUp(required))) {
       return Promise.resolve();
     }
     start();
     return new Promise((resolve, reject) => {
-      waiters.add({ resolve, reject });
+      waiters.add({ resolve, reject, required });
       if (!gateTimer) {
         // Only show the waiting screen if the wait is noticeable, so a quick check never flashes it.
         gateTimer = setTimeout(() => {
@@ -122,8 +161,9 @@ export function createApiStatus({
   // Call this when a real request failed because the server looked asleep (network error, 502, 503, 504).
   function markAsleep() {
     readyAt = 0;
+    servicesAt = 0;
     if (state.status === 'ready') {
-      emit({ status: 'unknown' });
+      emit({ status: 'unknown', services: null });
     }
     start();
   }

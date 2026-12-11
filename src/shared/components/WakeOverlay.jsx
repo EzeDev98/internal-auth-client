@@ -33,6 +33,8 @@ export default function WakeOverlay() {
   }
 
   const failed = status === 'failed';
+  const slow = status === 'slow';
+  const elapsedSeconds = Math.max(0, Math.floor((now - startedAt) / 1000));
   const remainingMs = Math.max(0, maxWaitMs - (now - startedAt));
   const remainingSeconds = Math.ceil(remainingMs / 1000);
   const progress = remainingMs / maxWaitMs;
@@ -59,13 +61,13 @@ export default function WakeOverlay() {
               strokeDashoffset={RING_LENGTH * (1 - progress)}
             />
           </svg>
-          <span className={styles.time}>{failed ? '0:00' : formatTime(remainingSeconds)}</span>
+          <span className={styles.time}>{formatTime(slow || failed ? elapsedSeconds : remainingSeconds)}</span>
         </div>
-        <h2 id="wake-title">{failed ? 'Still waking up' : 'Waking up the servers'}</h2>
+        <h2 id="wake-title">{slow || failed ? 'Still waking up' : 'Waking up the servers'}</h2>
         <p id="wake-text">
-          {failed
-            ? 'This is taking longer than usual. You can keep waiting or try again.'
-            : 'Please be patient. This can take up to 3 minutes the first time. We will continue automatically as soon as it is ready.'}
+          {failed && 'The servers did not respond. You can try again, or come back in a few minutes.'}
+          {slow && 'This is taking longer than usual. We are still trying and will continue automatically. You can wait here or cancel.'}
+          {!slow && !failed && 'Please be patient. This can take a few minutes the first time. We will continue automatically as soon as it is ready.'}
         </p>
         <ul className={styles.servers}>
           {rows.map((row) => (
