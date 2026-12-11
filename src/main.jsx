@@ -9,8 +9,13 @@ import { AuthProvider } from './shared/lib/authContext.jsx'
 import { ToastProvider } from './shared/lib/toastContext.jsx'
 import UpdatePrompt from './shared/components/UpdatePrompt.jsx'
 import InstallPrompt from './shared/components/InstallPrompt.jsx'
+import WakeOverlay from './shared/components/WakeOverlay.jsx'
+import { apiStatus } from './shared/lib/wakeStatus.js'
 
 const queryClient = new QueryClient()
+
+// Start waking the BFF and Internal Auth as soon as the app opens.
+apiStatus.start()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -23,5 +28,6 @@ createRoot(document.getElementById('root')).render(
     </QueryClientProvider>
     <UpdatePrompt />
     <InstallPrompt />
+    <WakeOverlay />
   </StrictMode>,
 )

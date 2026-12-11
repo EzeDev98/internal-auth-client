@@ -1,4 +1,6 @@
 // HTTP client for calls to the BFF, with CSRF and session refresh handling.
+import { sendWhenAwake } from './wakeStatus';
+
 const BFF_BASE_URL = `${import.meta.env.VITE_BFF_BASE_URL ?? ''}/bff`;
 
 const AUTH_FLOW_PATHS = new Set(['/auth/login', '/auth/refresh', '/auth/me']);
@@ -17,12 +19,14 @@ async function rawFetch(path, method, body) {
     }
   }
 
-  const res = await fetch(`${BFF_BASE_URL}${path}`, {
-    method,
-    credentials: 'include',
-    headers,
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  const res = await sendWhenAwake(() =>
+    fetch(`${BFF_BASE_URL}${path}`, {
+      method,
+      credentials: 'include',
+      headers,
+      body: body ? JSON.stringify(body) : undefined,
+    }),
+  );
   const payload = await res.json().catch(() => null);
   return { res, payload };
 }

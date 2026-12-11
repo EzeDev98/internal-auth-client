@@ -14,6 +14,7 @@ import rolesRoutes from './routes/roles.js';
 import groupsRoutes from './routes/groups.js';
 import sessionsRoutes from './routes/sessions.js';
 import settingsRoutes from './routes/settings.js';
+import readyRoutes from './routes/ready.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -34,6 +35,7 @@ async function main() {
   app.use('/bff/sessions', sessionsRoutes);
   app.use('/bff/settings', settingsRoutes);
 
+  app.use('/bff/ready', readyRoutes);
   app.get('/bff/health', (req, res) => res.json({ success: true, data: { status: 'ok' } }));
 
   const spaDist = path.resolve(__dirname, '..', '..', 'dist');
@@ -46,18 +48,6 @@ async function main() {
     console.log(`[bff] listening on port ${env.port}`);
   });
 
-  startKeepAlive();
-}
-
-function startKeepAlive() {
-  const selfUrl = process.env.RENDER_EXTERNAL_URL;
-  if (!selfUrl) return;
-
-  setInterval(() => {
-    fetch(`${selfUrl}/bff/health`).catch((err) => {
-      console.warn('[keep-alive] self-ping failed', err.message);
-    });
-  }, 180_000);
 }
 
 main().catch((err) => {

@@ -1,0 +1,160 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(8, 16, 20, 0.6);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  animation: fade-in 0.25s ease-out;
+}
+
+.card {
+  width: min(100%, 22rem);
+  padding: 1.75rem 1.5rem;
+  border-radius: 1.25rem;
+  background: #ffffff;
+  color: #14201f;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  font-family: var(--font-body);
+}
+
+.card h2 {
+  margin: 1rem 0 0.5rem;
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+}
+
+.card p {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: #4a5a58;
+}
+
+.ring {
+  position: relative;
+  width: 8rem;
+  height: 8rem;
+  margin: 0 auto;
+}
+
+.ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.track,
+.progress {
+  fill: none;
+  stroke-width: 8;
+}
+
+.track {
+  stroke: #e3e8f2;
+}
+
+.progress {
+  stroke: var(--sidebar-bg);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.3s linear;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.time {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.75rem;
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.servers {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  color: #4a5a58;
+}
+
+.servers li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.15rem 0;
+}
+
+.dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: #c5cbd8;
+}
+
+.servers li[data-status='waking'] .dot {
+  background: #e0a526;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.servers li[data-status='ready'] .dot {
+  background: #2e8b57;
+}
+
+.servers li[data-status='failed'] .dot {
+  background: #c0392b;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.primary,
+.secondary {
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.primary {
+  border: 0;
+  background: var(--sidebar-bg);
+  color: #ffffff;
+}
+
+.secondary {
+  border: 1px solid #c5cbd8;
+  background: transparent;
+  color: inherit;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .progress,
+  .dot {
+    animation: none;
+  }
+}

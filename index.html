@@ -7,6 +7,18 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>internal-auth-client</title>
+    <script>
+      // Starts waking the BFF and Internal Auth while the app's JavaScript is still downloading.
+      (function () {
+        var bff = '%VITE_BFF_BASE_URL%';
+        if (bff.indexOf('%') === 0) bff = '';
+        fetch(bff + '/bff/health', { cache: 'no-store' }).catch(function () {});
+        try {
+          var auth = new URL('/actuator/health', '%VITE_AUTH_API_BASE_URL%').toString();
+          fetch(auth, { mode: 'no-cors', cache: 'no-store' }).catch(function () {});
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
