@@ -16,10 +16,13 @@ function authHealthUrl() {
 // The BFF's readiness answer covers the session store and Internal Auth. Internal Auth is also woken
 // directly, at the same moment, so it does not wait for the BFF to wake first and then call it.
 // The waiting screen appears only after an action has waited a full minute for the servers.
+// While the console is open on screen, the readiness check is repeated every 4 minutes. The BFF answers it by
+// checking its session store and Internal Auth, so that one request keeps all of them awake.
 export const apiStatus = createApiStatus({
   readyUrl: `${BFF_BASE_URL}/bff/ready`,
   alsoWake: [authHealthUrl()].filter(Boolean),
   gateDelayMs: 60_000,
+  keepAwakeMs: 4 * 60_000,
 });
 
 const WAKING_STATUSES = new Set([502, 503, 504]);

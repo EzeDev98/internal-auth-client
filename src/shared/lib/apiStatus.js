@@ -10,6 +10,7 @@ export function createApiStatus({
   giveUpMs = 10 * 60_000,
   freshForMs = 10 * 60_000,
   gateDelayMs = 400,
+  keepAwakeMs = 0,
 } = {}) {
   // status: 'unknown' | 'waking' | 'slow' | 'ready' | 'failed'
   // 'slow' means the countdown ran out but we keep checking; 'failed' only after giveUpMs.
@@ -196,8 +197,29 @@ export function createApiStatus({
     return state;
   }
 
+  // While the console is open on screen, asks the server for its readiness so that it, and the servers it
+  // checks in turn, never sit idle long enough to be put to sleep.
+  async function keepAwake() {
+    if (polling || globalThis.navigator?.onLine === false || document.visibilityState !== 'visible') {
+      return;
+    }
+    const { ok, services } = await probe();
+    if (!ok) {
+      markAsleep();
+      return;
+    }
+    if (services) {
+      servicesAt = Date.now();
+      emit({ services });
+    }
+    settleReady();
+  }
+
   // Wake again when the visitor returns to the tab or the connection comes back.
   if (typeof document !== 'undefined') {
+    if (keepAwakeMs > 0) {
+      setInterval(keepAwake, keepAwakeMs);
+    }
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         start();
